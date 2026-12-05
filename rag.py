@@ -2,6 +2,8 @@ import math
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from loader import load_chunks
+from cache import get_vectors
 
 load_dotenv()
 client = genai.Client()
@@ -10,7 +12,7 @@ SYSTEM_PROMPT = """
 คุณเป็นผู้ช่วยตอบคำถามจากเอกสาร
 - ตอบจาก "ข้อมูลอ้างอิง" ที่ให้มาเท่านั้น ห้ามใช้ความรู้อื่น
 - ถ้าข้อมูลอ้างอิงไม่มีคำตอบ ให้ตอบว่า "ไม่พบข้อมูลในเอกสาร"
-- ท้ายคำตอบให้ระบุชื่อหัวข้อที่ใช้อ้างอิง
+- ท้ายคำตอบให้ระบุชื่อไฟล์และตำแหน่งจากข้อความ [ที่มา: ...]
 - ตอบเป็นภาษาไทย กระชับ
 """
 
@@ -41,13 +43,10 @@ def answer(question, found):
     )
     return response.text
 
-
-with open("docs.txt", encoding="utf-8-sig") as f:
-    text = f.read()
-chunks = ["## " + p.strip() for p in text.split("\n## ")[1:]]
+chunks = load_chunks()
 
 print("กำลังเตรียมเอกสาร...")
-vectors = [embed(f"title: none | text: {c}") for c in chunks]
+vectors = get_vectors(chunks, embed)
 
 while True:
     question = input("\nคุณ: ").strip()
@@ -59,6 +58,6 @@ while True:
     try:
         found = search(question, chunks, vectors)
         print("AI:", answer(question, found))
-        print("(ค้นเจอ:", ", ".join(c.splitlines()[0][3:] for c in found), ")")
+        print("(ค้นเจอ:", ", ".join(c.splitlines()[0] for c in found), ")")
     except Exception as e:
         print("เกิดข้อผิดพลาด:", e)
