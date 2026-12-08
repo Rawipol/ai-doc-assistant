@@ -48,16 +48,16 @@ chunks = load_chunks()
 print("กำลังเตรียมเอกสาร...")
 vectors = get_vectors(chunks, embed)
 
-while True:
-    question = input("\nคุณ: ").strip()
-    if question.lower() == "exit":
-        break
-    if not question:
-        continue
-
-    try:
-        found = search(question, chunks, vectors)
-        print("AI:", answer(question, found))
-        print("(ค้นเจอ:", ", ".join(c.splitlines()[0] for c in found), ")")
-    except Exception as e:
-        print("เกิดข้อผิดพลาด:", e)
+if __name__ == "__main__":
+    while True:
+        question = input("\nคุณ: ").strip()
+        if question.lower() == "exit":
+            break
+        if not question:
+            continue
+        try:
+            found = search(question, chunks, vectors)
+            print("AI:", answer(question, found))
+            print("(ค้นเจอ:", ", ".join(c.splitlines()[0] for c in found), ")")
+        except Exception as e:
+            print("เกิดข้อผิดพลาด:", e)
