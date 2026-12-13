@@ -2,3 +2,7 @@
 .venv/
 documents/
 embeddings.db
+shop.db
+__pycache__/
+*.pyc
+eval_results*.csv
